@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Chat Party Game</title>
+
+<style>
+body {
+    font-family: Arial;
+    background:#20232a;
+    color:white;
+    text-align:center;
+}
+
+#chat {
+    width:400px;
+    height:250px;
+    background:#111;
+    margin:auto;
+    overflow:auto;
+    padding:10px;
+    border-radius:10px;
+}
+
+input, button {
+    padding:10px;
+    margin:5px;
+    border-radius:8px;
+    border:none;
+}
+
+button {
+    cursor:pointer;
+    background:#4caf50;
+    color:white;
+}
+
+#party {
+    margin:20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎮 Multiplayer Party Chat</h1>
+
+<div id="party">
+    <button onclick="createParty()">Create Party</button>
+    <br>
+
+    <input id="partyCode" placeholder="Party Code">
+    <button onclick="joinParty()">Join Party</button>
+
+    <h3 id="status">Not in party</h3>
+</div>
+
+
+<div id="chat"></div>
+
+<input id="message" placeholder="Message">
+<button onclick="sendMessage()">Send</button>
+
+
+<script>
+
+let socket;
+let party="";
+
+
+function connect(){
+
+    socket = new WebSocket("ws://localhost:8000");
+
+
+    socket.onopen = ()=>{
+        addChat("Connected to server");
+    };
+
+
+    socket.onmessage = (event)=>{
+        addChat(event.data);
+    };
+
+
+    socket.onclose = ()=>{
+        addChat("Disconnected");
+    };
+}
+
+
+function createParty(){
+
+    party = Math.random()
+    .toString(36)
+    .substring(2,8)
+    .toUpperCase();
+
+
+    document.getElementById("status").innerHTML =
+    "Party Code: " + party;
+
+
+    socket.send(
+        "CREATE:" + party
+    );
+}
+
+
+function joinParty(){
+
+    party =
+    document.getElementById("partyCode").value
+    .toUpperCase();
+
+
+    document.getElementById("status").innerHTML =
+    "Joined Party: " + party;
+
+
+    socket.send(
+        "JOIN:" + party
+    );
+}
+
+
+function sendMessage(){
+
+    let msg =
+    document.getElementById("message").value;
+
+
+    socket.send(
+        "["+party+"] "+msg
+    );
+
+
+    document.getElementById("message").value="";
+}
+
+
+function addChat(text){
+
+    let box=document.getElementById("chat");
+
+    box.innerHTML += text+"<br>";
+
+    box.scrollTop=box.scrollHeight;
+}
+
+
+connect();
+
+</script>
+
+</body>
+</html>
